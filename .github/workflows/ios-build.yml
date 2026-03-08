@@ -1,8 +1,6 @@
-name: Build iOS IPA
+name: Build iOS IPA (Unsigned)
 
 on:
-  push:
-    branches: [ main, master ]
   workflow_dispatch:
 
 jobs:
@@ -20,39 +18,35 @@ jobs:
           cache: 'npm'
 
       - name: Install Dependencies
-        run: npm install
+        run: npm install --legacy-peer-deps
 
-      - name: Build Web Project
-        run: npm run build
+      - name: Expo Prebuild
+        run: npx expo prebuild --platform ios --no-install
 
-      - name: Install Capacitor iOS
+      - name: Build iOS App (Unsigned)
         run: |
-          npm install @capacitor/ios
-          npx cap add ios
-
-      - name: Sync Capacitor
-        run: npx cap sync ios
-
-      - name: Build iOS App (Archive)
-        run: |
-          xcodebuild -workspace ios/App/App.xcworkspace \
-                     -scheme App \
+          cd ios
+          xcodebuild -workspace *.xcworkspace \
+                     -scheme Fynix \
                      -configuration Release \
-                     -archivePath App.xcarchive \
+                     -sdk iphoneos \
+                     -archivePath ../Fynix.xcarchive \
                      archive \
-                     CODE_SIGN_IDENTITY="" \
+                     CODE_SIGNING_ALLOWED=NO \
                      CODE_SIGNING_REQUIRED=NO \
-                     CODE_SIGNING_ALLOWED=NO
+                     CODE_SIGN_IDENTITY=""
 
-      - name: Export IPA (Unsigned)
+      - name: Package IPA
         run: |
+          mkdir -p Payload
+          cp -r Fynix.xcarchive/Products/Applications/*.app Payload/
+          zip -r Fynix_Unsigned.ipa Payload
           mkdir build
-          mv App.xcarchive build/
-          # Note: Real IPA requires signing. This uploads the archive for reference.
-          # To get a real .ipa, you must add 'Import Code Signing' steps.
+          mv Fynix_Unsigned.ipa build/
 
-      - name: Upload Build Artifacts
+      - name: Upload IPA Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ios-archive
-          path: build/App.xcarchive
+          name: Fynix_Unsigned_IPA
+          path: build/Fynix_Unsigned.ipa
+          retention-days: 1

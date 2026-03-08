@@ -5,6 +5,12 @@
         "simulator": true
       }
     },
+    "development": {
+      "developmentClient": true,
+      "ios": {
+        "simulator": false
+      }
+    },
     "build-ipa": {
       "ios": {
         "distribution": "internal"
