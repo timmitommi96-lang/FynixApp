@@ -1,0 +1,52 @@
+name: Build iOS IPA (Unsigned)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout Source
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm install --legacy-peer-deps
+
+      - name: Expo Prebuild
+        run: npx expo prebuild --platform ios --no-install
+
+      - name: Build iOS App (Unsigned)
+        run: |
+          cd ios
+          xcodebuild -workspace *.xcworkspace \
+                     -scheme Fynix \
+                     -configuration Release \
+                     -sdk iphoneos \
+                     -archivePath ../Fynix.xcarchive \
+                     archive \
+                     CODE_SIGNING_ALLOWED=NO \
+                     CODE_SIGNING_REQUIRED=NO \
+                     CODE_SIGN_IDENTITY=""
+
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -r Fynix.xcarchive/Products/Applications/*.app Payload/
+          zip -r Fynix_Unsigned.ipa Payload
+          mkdir build
+          mv Fynix_Unsigned.ipa build/
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Fynix_Unsigned_IPA
+          path: build/Fynix_Unsigned.ipa
+          retention-days: 1
