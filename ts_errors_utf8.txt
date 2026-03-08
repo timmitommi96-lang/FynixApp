@@ -1,0 +1,13 @@
+﻿HomeScreen.tsx(289,17): error TS1005: ')' expected.
+HomeScreen.tsx(289,19): error TS1109: Expression expected.
+HomeScreen.tsx(290,15): error TS1109: Expression expected.
+HomeScreen.tsx(290,17): error TS1128: Declaration or statement expected.
+HomeScreen.tsx(316,13): error TS1128: Declaration or statement expected.
+HomeScreen.tsx(317,11): error TS1109: Expression expected.
+HomeScreen.tsx(318,9): error TS1109: Expression expected.
+HomeScreen.tsx(318,10): error TS1128: Declaration or statement expected.
+HomeScreen.tsx(319,7): error TS1128: Declaration or statement expected.
+HomeScreen.tsx(321,7): error TS2657: JSX expressions must have one parent element.
+HomeScreen.tsx(412,5): error TS1128: Declaration or statement expected.
+HomeScreen.tsx(413,3): error TS1109: Expression expected.
+HomeScreen.tsx(414,1): error TS1128: Declaration or statement expected.
