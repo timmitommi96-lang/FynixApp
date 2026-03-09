@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { View, Text, Pressable, StyleSheet, Image, Dimensions, ScrollView } from 'react-native';
+import { View, Text, Pressable, StyleSheet, Image, Dimensions, ScrollView, TextInput, ActivityIndicator } from 'react-native';
 import { useApp } from './AppContext';
+import { analyzeArtist, getTasteRoast } from './services/musicAi';
 import { MASCOT, AVATARS, type AvatarKey } from './assets';
 import { THEME } from './theme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,6 +16,15 @@ const STEPS = [
     options: ['Lernen fühlt sich sinnlos an', 'Ich lerne zu spät', 'Handy killt meinen Fokus', 'Prüfungen stressen', 'Eigentlich läuft\'s'],
     multi: false,
     field: 'schoolProblem',
+  },
+  {
+    id: 'artist',
+    question: 'Wer ist dein absoluter Top-Artist?',
+    mascotText: 'Musik sagt alles über einen Menschen... sag mir, wen du feierst! 🎧',
+    options: [],
+    multi: false,
+    field: 'topArtist',
+    isInput: true,
   },
   {
     id: 'grade',
@@ -80,6 +90,8 @@ export default function OnboardingScreen() {
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Record<string, any>>({});
   const [selectedMulti, setSelectedMulti] = useState<string[]>([]);
+  const [inputText, setInputText] = useState('');
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
   const insets = useSafeAreaInsets();
 
   const current = STEPS[step];
@@ -93,9 +105,29 @@ export default function OnboardingScreen() {
         setSelectedMulti([...selectedMulti, option]);
       }
     } else {
-      const val = current.id === 'roast' ? (STEPS.find(s => s.id === 'roast')?.options.indexOf(option) ?? 0) + 1 : option;
+      let val: string | number = option;
+      if (current.id === 'roast') {
+        const roastStep = STEPS.find(s => s.id === 'roast');
+        const options = (roastStep?.options || []) as any[];
+        const index = options.indexOf(option);
+        val = (index !== -1) ? index + 1 : 3;
+      }
       advance({ [current.field]: val });
     }
+  };
+
+  const handleArtistSubmit = async () => {
+    if (!inputText.trim()) return;
+    setIsAnalyzing(true);
+    const analysis = await analyzeArtist(inputText);
+    setIsAnalyzing(false);
+
+    advance({
+      topArtist: inputText,
+      musicTaste: analysis,
+      mascotText: getTasteRoast(analysis)
+    });
+    setInputText('');
   };
 
   const advance = (extraData?: Record<string, any>) => {
@@ -148,7 +180,7 @@ export default function OnboardingScreen() {
             style={styles.mascot}
           />
           <View style={styles.bubble}>
-            <Text style={styles.bubbleText}>{current.mascotText}</Text>
+            <Text style={styles.bubbleText}>{answers.mascotText || current.mascotText}</Text>
           </View>
         </View>
 
@@ -167,6 +199,29 @@ export default function OnboardingScreen() {
                   <Text style={styles.avatarLabel}>{key}</Text>
                 </Pressable>
               ))}
+            </View>
+          ) : current.isInput ? (
+            <View style={styles.inputArea}>
+              <TextInput
+                style={styles.textInput}
+                placeholder="Artist Name hier..."
+                placeholderTextColor={THEME.colors.mutedForeground}
+                value={inputText}
+                onChangeText={setInputText}
+                autoFocus
+                onSubmitEditing={handleArtistSubmit}
+              />
+              <Pressable
+                onPress={handleArtistSubmit}
+                style={[styles.nextBtn, !inputText.trim() && { opacity: 0.5 }]}
+                disabled={isAnalyzing || !inputText.trim()}
+              >
+                {isAnalyzing ? (
+                  <ActivityIndicator color="white" />
+                ) : (
+                  <Text style={styles.nextBtnText}>Analyse starten 🚀</Text>
+                )}
+              </Pressable>
             </View>
           ) : (
             <View style={styles.optionsList}>
@@ -325,5 +380,18 @@ const styles = StyleSheet.create({
   skipText: {
     color: THEME.colors.mutedForeground,
     fontSize: 12,
+  },
+  inputArea: {
+    gap: 16,
+  },
+  textInput: {
+    backgroundColor: THEME.colors.card,
+    borderRadius: 16,
+    padding: 18,
+    borderWidth: 1,
+    borderColor: THEME.colors.border,
+    color: 'white',
+    fontSize: 16,
+    fontFamily: THEME.fonts.display,
   },
 });

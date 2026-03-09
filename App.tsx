@@ -4,6 +4,14 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppProvider, useApp } from './AppContext';
 import AppShell from './AppShell';
 import MusicPlayer from './MusicPlayer';
+import { Audio } from 'expo-av';
+
+// Enable background playback and ignore silent mode
+Audio.setAudioModeAsync({
+  playsInSilentModeIOS: true,
+  staysActiveInBackground: true,
+  shouldDuckAndroid: true,
+});
 
 function AppContent() {
   const { isLoaded } = useApp();

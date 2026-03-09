@@ -21,10 +21,12 @@ import SplashScreen from './SplashScreen';
 import FynixChatScreen from './FynixChatScreen';
 import VoiceCallScreen from './VoiceCallScreen';
 import SavedFactsScreen from './SavedFactsScreen';
+import MusicSwipeModal from './MusicSwipeModal';
+import MusicScreen from './MusicScreen'; // NEW
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
-const SCREENS_WITH_NAV = ['home', 'feed', 'habits', 'money', 'profile', 'vocab', 'lernzettel', 'quiz-material'];
+const SCREENS_WITH_NAV = ['home', 'feed', 'habits', 'money', 'profile', 'vocab', 'lernzettel', 'quiz-material', 'music'];
 
 export default function AppShell() {
   const { screen, preferences, isLoaded, theme } = useApp();
@@ -55,6 +57,7 @@ export default function AppShell() {
       case 'fynix-chat': return <FynixChatScreen />;
       case 'voice-call': return <VoiceCallScreen />;
       case 'saved-facts': return <SavedFactsScreen />;
+      case 'music': return <MusicScreen />;
       default: return <HomeScreen />;
     }
   };
@@ -72,6 +75,9 @@ export default function AppShell() {
       </SafeAreaView>
 
       {showNav && <BottomNav />}
+
+      {/* Global Modals */}
+      <MusicSwipeModal />
     </View>
   );
 }

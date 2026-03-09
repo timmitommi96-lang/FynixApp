@@ -25,6 +25,12 @@ export interface UserData {
   interests?: string;
   isPrivate: boolean;
   focusXP: number;
+  // Music extension
+  topArtist?: string;
+  musicTaste?: { genre: string; artists: string[] };
+  likedSongs?: string[];
+  dislikedSongs?: string[];
+  likedSongsMeta?: any[];
 }
 
 export interface Habit {
@@ -139,6 +145,8 @@ interface AppContextType extends AppState {
   addFocusXP: (amount: number) => void;
   getFocusRank: () => { title: string; level: number; nextThresh: number; pct: number };
   theme: ReturnType<typeof getDynamicTheme>;
+  musicModalVisible: boolean;
+  setMusicModalVisible: (v: boolean) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -162,6 +170,9 @@ const DEFAULT_USER: UserData = {
   schoolProblem: '',
   isPrivate: false,
   focusXP: 0,
+  likedSongs: [],
+  dislikedSongs: [],
+  likedSongsMeta: [],
 };
 
 const DEFAULT_PREFERENCES: AppPreferences = {
@@ -227,6 +238,7 @@ const INITIAL_STATE: AppState = {
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<AppState>(INITIAL_STATE);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [musicModalVisible, setMusicModalVisible] = useState(false);
   const isGeneratingRef = useRef(false);
 
   useEffect(() => {
@@ -665,6 +677,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       addFeedItems,
       addFocusXP,
       getFocusRank,
+      musicModalVisible,
+      setMusicModalVisible,
       theme: getDynamicTheme(state.preferences.accent),
     }}>
       {children}

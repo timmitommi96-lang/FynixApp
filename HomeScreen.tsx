@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { View, Text, ScrollView, Pressable, Image, StyleSheet, Dimensions } from 'react-native';
 import { useApp } from './AppContext';
 import { MASCOT, ICONS, AVATARS, type AvatarKey, getLevelInfo, getStreakBonus } from './assets';
-import { Zap, Gift, Target, Trophy, ChevronRight, ImagePlus, FileDown, MessageCircle, Coffee, Settings, Bookmark } from 'lucide-react-native';
+import { Zap, Gift, Target, Trophy, ChevronRight, ImagePlus, FileDown, MessageCircle, Coffee, Settings, Bookmark, Music, Wallet } from 'lucide-react-native';
 import Toast from 'react-native-toast-message';
 import { useT } from './i18n';
 import { THEME } from './theme';
@@ -23,6 +23,7 @@ export default function HomeScreen() {
     chests,
     vocabLists,
     theme,
+    setMusicModalVisible,
   } = useApp();
 
   if (!user) return null;
@@ -135,6 +136,14 @@ export default function HomeScreen() {
             </View>
             <Text style={styles.gridLabel}>Truhen</Text>
             <Text style={styles.gridSub}>{chests} verfügbar</Text>
+          </Pressable>
+
+          <Pressable style={styles.gridCard} onPress={() => setScreen('money')}>
+            <View style={[styles.gridIconBox, { backgroundColor: 'rgba(56, 189, 248, 0.15)' }]}>
+              <Wallet size={22} color="#38bdf8" />
+            </View>
+            <Text style={styles.gridLabel}>Money</Text>
+            <Text style={styles.gridSub}>Finanzen</Text>
           </Pressable>
 
           <Pressable style={styles.gridCard} onPress={() => setScreen('profile')}>

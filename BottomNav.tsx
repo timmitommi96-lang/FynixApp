@@ -1,6 +1,6 @@
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { useApp } from './AppContext';
-import { Home, Target, Zap, Wallet, User } from 'lucide-react-native';
+import { Home, Target, Zap, Wallet, User, Music } from 'lucide-react-native';
 import { useT } from './i18n';
 import { THEME } from './theme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,7 +9,7 @@ const NAV_ITEMS = [
   { id: 'home', icon: Home, labelKey: 'home' },
   { id: 'habits', icon: Target, labelKey: 'habits' },
   { id: 'feed', icon: Zap, labelKey: 'feed' },
-  { id: 'money', icon: Wallet, labelKey: 'money' },
+  { id: 'music', icon: Music, labelKey: 'music' },
   { id: 'profile', icon: User, labelKey: 'profile' },
 ];
 
@@ -21,9 +21,9 @@ export default function BottomNav() {
   const tHome = useT('home');
   const tHabits = useT('habits');
   const tFeed = useT('feed');
-  const tMoney = useT('money');
+  const tMoney = useT('music');
   const tProfile = useT('profile');
-  const labels: Record<string, string> = { home: tHome, habits: tHabits, feed: tFeed, money: tMoney, profile: tProfile };
+  const labels: Record<string, string> = { home: tHome, habits: tHabits, feed: tFeed, music: 'Music', profile: tProfile };
 
   return (
     <View style={[styles.container, { paddingBottom: insets.bottom + 6 }]}>
